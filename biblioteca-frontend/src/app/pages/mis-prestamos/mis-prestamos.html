@@ -1,0 +1,117 @@
+<div class="container mt-4">
+  <h2 class="titulo-seccion mb-4">Mis préstamos</h2>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="text-center my-5">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+  } @else {
+    <div class="row g-3 mb-4 text-center">
+      <div class="col-12 col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <small class="text-muted">Préstamos activos</small>
+            <p class="fs-2 fw-bold mb-0">{{ activos().length }} / {{ maximoActivos }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <small class="text-muted">Vencidos</small>
+            <p class="fs-2 fw-bold mb-0" [class.text-danger]="vencidos() > 0">{{ vencidos() }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <small class="text-muted">Devueltos</small>
+            <p class="fs-2 fw-bold mb-0">{{ historial().length }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    @if (vencidos() > 0) {
+      <div class="alert alert-danger">
+        Tiene préstamos vencidos. Debe devolverlos en la biblioteca antes de solicitar uno nuevo.
+      </div>
+    }
+
+    <h4 class="mb-3">Activos</h4>
+    <div class="row g-3 mb-5">
+      @for (prestamo of activos(); track prestamo.idprestamo) {
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card h-100" [class.border-danger]="prestamo.vencido">
+            <div class="card-body d-flex gap-3">
+              <app-portada-libro [titulo]="prestamo.titulo" clase="portada-mini flex-shrink-0" />
+              <div>
+                <h5 class="card-title">{{ prestamo.titulo }}</h5>
+                <h6 class="card-subtitle mb-3 text-muted">{{ prestamo.autor }}</h6>
+                <p class="card-text mb-1">
+                  <strong>Prestado:</strong> {{ prestamo.fecha_prestamo | date: 'dd-MM-yyyy' }}
+                </p>
+                <p class="card-text mb-2">
+                  <strong>Devolver antes del:</strong> {{ prestamo.fecha_limite | date: 'dd-MM-yyyy' }}
+                </p>
+                @if (prestamo.vencido) {
+                  <span class="badge text-bg-danger">Vencido hace {{ -diasRestantes(prestamo) }} día(s)</span>
+                } @else if (diasRestantes(prestamo) <= 3) {
+                  <span class="badge text-bg-warning">Quedan {{ diasRestantes(prestamo) }} día(s)</span>
+                } @else {
+                  <span class="badge text-bg-success">Quedan {{ diasRestantes(prestamo) }} días</span>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <div class="col-12">
+          <div class="alert alert-info">
+            No tiene préstamos activos. <a routerLink="/catalogo" class="alert-link">Ir al catálogo</a>
+          </div>
+        </div>
+      }
+    </div>
+
+    <h4 class="mb-3">Historial</h4>
+    @if (historial().length) {
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Libro</th>
+                <th class="d-none d-md-table-cell">Autor</th>
+                <th>Prestado</th>
+                <th>Devuelto</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (prestamo of historial(); track prestamo.idprestamo) {
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <app-portada-libro [titulo]="prestamo.titulo" clase="portada-tabla" />
+                      {{ prestamo.titulo }}
+                    </div>
+                  </td>
+                  <td class="d-none d-md-table-cell">{{ prestamo.autor }}</td>
+                  <td>{{ prestamo.fecha_prestamo | date: 'dd-MM-yyyy' }}</td>
+                  <td>{{ prestamo.fecha_devolucion | date: 'dd-MM-yyyy' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    } @else {
+      <p class="text-muted">Aún no tiene préstamos devueltos.</p>
+    }
+  }
+</div>

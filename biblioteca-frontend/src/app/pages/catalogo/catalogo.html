@@ -1,0 +1,118 @@
+<div class="container mt-4">
+  <h2 class="titulo-seccion mb-4">Catálogo de libros</h2>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <form [formGroup]="filtroForm" class="row g-3 align-items-end" (ngSubmit)="cargarLibros()">
+        <div class="col-12 col-md-6 col-lg-5">
+          <label for="texto" class="form-label">Buscar</label>
+          <input
+            type="search"
+            id="texto"
+            class="form-control"
+            placeholder="Título o autor..."
+            formControlName="texto"
+            maxlength="100"
+          />
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-3">
+          <label for="genero" class="form-label">Género</label>
+          <select id="genero" class="form-select" formControlName="genero">
+            <option value="">Todos</option>
+            @for (genero of generos(); track genero) {
+              <option [value]="genero">{{ genero }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <label for="orden" class="form-label">Ordenar por</label>
+          <select id="orden" class="form-select" formControlName="orden">
+            @for (orden of ordenes(); track orden) {
+              <option [value]="orden">{{ nombresOrden[orden] ?? orden }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="col-12 col-lg-2 d-grid">
+          <button type="button" class="btn btn-outline-secondary" (click)="limpiarFiltros()">
+            Limpiar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  @if (auth.esPersonal()) {
+    <a class="btn btn-success mb-3" routerLink="/catalogo/nuevo">+ Agregar libro</a>
+  }
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="text-center my-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="mt-2">Cargando catálogo...</p>
+    </div>
+  } @else {
+    <div class="row g-4">
+      @for (libro of libros(); track libro.idlibro) {
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+          <div class="card card-libro">
+            <app-portada-libro [titulo]="libro.titulo" clase="card-img-top portada" />
+            <div class="card-body">
+              <span class="badge text-bg-secondary mb-2 align-self-start">{{ libro.genero }}</span>
+              <h5 class="card-title">{{ libro.titulo }}</h5>
+              <h6 class="card-subtitle mb-2 text-muted">{{ libro.autor }}</h6>
+              <p class="card-text mb-1"><strong>Año:</strong> {{ libro.publicacion }}</p>
+              <p class="card-text mb-0">
+                <strong>Disponibles:</strong>
+                <span
+                  class="badge ms-1"
+                  [class.text-bg-success]="libro.disponibles > 0"
+                  [class.text-bg-danger]="libro.disponibles === 0"
+                >
+                  {{ libro.disponibles }} / {{ libro.ejemplares }}
+                </span>
+              </p>
+            </div>
+
+            <div class="card-footer bg-transparent d-grid gap-2">
+              <button
+                class="btn btn-primary btn-sm"
+                [disabled]="libro.disponibles === 0 || procesando() === libro.idlibro"
+                (click)="solicitarPrestamo(libro)"
+              >
+                @if (libro.disponibles === 0) {
+                  Sin ejemplares
+                } @else if (procesando() === libro.idlibro) {
+                  Solicitando...
+                } @else {
+                  Solicitar préstamo
+                }
+              </button>
+
+              @if (auth.esPersonal()) {
+                <div class="d-flex gap-2">
+                  <button class="btn btn-warning btn-sm flex-fill" (click)="editarLibro(libro.idlibro)">
+                    Editar
+                  </button>
+                  <button class="btn btn-danger btn-sm flex-fill" (click)="eliminarLibro(libro)">
+                    Eliminar
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <div class="col-12">
+          <div class="alert alert-info text-center">No se encontraron libros con los filtros indicados.</div>
+        </div>
+      }
+    </div>
+  }
+</div>

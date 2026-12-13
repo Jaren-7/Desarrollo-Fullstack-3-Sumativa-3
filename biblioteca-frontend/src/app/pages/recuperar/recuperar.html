@@ -1,0 +1,114 @@
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6 my-4">
+      <img src="img/logo.png" alt="Logo Biblioteca" class="logo-pequeno d-block mx-auto mt-4" />
+      <h2 class="titulo-seccion mt-2">Recuperar cuenta</h2>
+      <p class="text-center text-muted">Ingrese el correo asociado a su cuenta para crear una nueva contraseña</p>
+
+      <div class="card my-4">
+        <div class="card-body p-4">
+          @if (errorServidor()) {
+            <div class="alert alert-danger py-2">{{ errorServidor() }}</div>
+          }
+
+          <form [formGroup]="emailForm" (ngSubmit)="verificarEmail()" novalidate>
+            <h5 class="card-title mb-3">1. Verificar correo</h5>
+            <div class="form-floating mb-3">
+              <input
+                type="email"
+                class="form-control"
+                id="email"
+                placeholder="correo@ejemplo.cl"
+                formControlName="email"
+                required maxlength="100"
+                autocomplete="email"
+                [class.is-invalid]="emailInvalido()"
+              />
+              <label for="email">Correo electrónico</label>
+              @if (emailInvalido()) {
+                <div class="invalid-feedback">
+                  @if (emailForm.controls.email.hasError('required')) {
+                    Debe ingresar su correo *
+                  } @else {
+                    Debe ingresar un correo válido *
+                  }
+                </div>
+              }
+            </div>
+
+            @if (!usernameVerificado()) {
+              <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+                  {{ enviando() ? 'Verificando...' : 'Verificar correo' }}
+                </button>
+                <a routerLink="/login" class="btn btn-outline-secondary">Volver al inicio de sesión</a>
+              </div>
+            }
+          </form>
+
+          @if (usernameVerificado()) {
+            <div class="alert alert-success py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <span>Cuenta encontrada: <strong>{{ usernameVerificado() }}</strong></span>
+              <button type="button" class="btn btn-link btn-sm p-0" (click)="cambiarEmail()">
+                Cambiar correo
+              </button>
+            </div>
+
+            <form [formGroup]="passwordForm" (ngSubmit)="restablecer()" novalidate>
+              <h5 class="card-title mb-3">2. Nueva contraseña</h5>
+
+              <div class="form-floating mb-3">
+                <input
+                  type="password"
+                  class="form-control"
+                  id="nuevaPassword"
+                  placeholder="Nueva contraseña"
+                  formControlName="nuevaPassword"
+                  required minlength="8" maxlength="20"
+                  autocomplete="new-password"
+                  [class.is-invalid]="campoInvalido('nuevaPassword')"
+                />
+                <label for="nuevaPassword">Nueva contraseña</label>
+                @if (campoInvalido('nuevaPassword')) {
+                  <div class="invalid-feedback">
+                    @if (passwordForm.controls.nuevaPassword.hasError('required')) {
+                      Debe ingresar una contraseña *
+                    } @else {
+                      {{ mensajePassword }} *
+                    }
+                  </div>
+                }
+              </div>
+
+              <div class="form-floating mb-3">
+                <input
+                  type="password"
+                  class="form-control"
+                  id="confirmPassword"
+                  placeholder="Confirmar contraseña"
+                  formControlName="confirmPassword"
+                  required maxlength="20"
+                  autocomplete="new-password"
+                  [class.is-invalid]="campoInvalido('confirmPassword') || passwordsDistintas()"
+                />
+                <label for="confirmPassword">Confirmar contraseña</label>
+                @if (passwordsDistintas()) {
+                  <div class="invalid-feedback">Las contraseñas no coinciden *</div>
+                } @else if (campoInvalido('confirmPassword')) {
+                  <div class="invalid-feedback">Debe confirmar la contraseña *</div>
+                }
+              </div>
+
+              <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+                  {{ enviando() ? 'Guardando...' : 'Restablecer contraseña' }}
+                </button>
+                <a routerLink="/login" class="btn btn-outline-secondary">Cancelar</a>
+              </div>
+            </form>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

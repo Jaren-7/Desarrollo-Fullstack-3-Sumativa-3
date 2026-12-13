@@ -1,0 +1,1228 @@
+{
+	"info": {
+		"name": "Sumativa 3 - Biblioteca (ms-usuarios + ms-biblioteca + ms-gestion)",
+		"description": "Colección de pruebas de la Sumativa 3 - Desarrollo FullStack III.\n\nCuentas de prueba definidas en sql/03_datos_prueba.sql. Las credenciales se envían con HTTP Basic (pestaña Authorization).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "usuariosUrl",
+			"value": "http://localhost:8081"
+		},
+		{
+			"key": "bibliotecaUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "adminUser",
+			"value": "admin"
+		},
+		{
+			"key": "adminPass",
+			"value": "admin123"
+		},
+		{
+			"key": "biblioUser",
+			"value": "bibliotecario"
+		},
+		{
+			"key": "biblioPass",
+			"value": "bibliotecario123"
+		},
+		{
+			"key": "lectorUser",
+			"value": "lector1"
+		},
+		{
+			"key": "lectorPass",
+			"value": "lector1123"
+		},
+		{
+			"key": "gestionUrl",
+			"value": "http://localhost:8082",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. ms-usuarios - Públicos",
+			"item": [
+				{
+					"name": "Login correcto",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{usuariosUrl}}/usuarios/login",
+							"host": [
+								"{{usuariosUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"login"
+							]
+						},
+						"description": "200: devuelve el usuario sin contraseña",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Login incorrecto (401)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{usuariosUrl}}/usuarios/login",
+							"host": [
+								"{{usuariosUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"login"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Incorrecta#1\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Registro de lector (201)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{usuariosUrl}}/usuarios/registro",
+							"host": [
+								"{{usuariosUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"registro"
+							]
+						},
+						"description": "El rol SIEMPRE queda LECTOR aunque se envíe otro",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"nuevo.lector\",\n  \"password\": \"Nuevo#2026\",\n  \"nombre\": \"Nuevo Lector\",\n  \"email\": \"nuevo@correo.cl\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Registro contraseña débil (400)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{usuariosUrl}}/usuarios/registro",
+							"host": [
+								"{{usuariosUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"registro"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"debil\",\n  \"password\": \"123456\",\n  \"nombre\": \"Clave Debil\",\n  \"email\": \"debil@correo.cl\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Recuperar - verificar email (200)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"lector2@correo.cl\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{usuariosUrl}}/usuarios/recuperar",
+							"host": [
+								"{{usuariosUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"recuperar"
+							]
+						},
+						"description": "Si el email existe devuelve el username de la cuenta"
+					}
+				},
+				{
+					"name": "Recuperar - restablecer contraseña (200)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"lector2@correo.cl\",\n  \"nuevaPassword\": \"Lector2#2026\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{usuariosUrl}}/usuarios/recuperar/restablecer",
+							"host": [
+								"{{usuariosUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"recuperar",
+								"restablecer"
+							]
+						},
+						"description": "Después probar Login con lector2 / Lector2#2026."
+					}
+				}
+			]
+		},
+		{
+			"name": "2. ms-usuarios - Autenticados",
+			"item": [
+				{
+					"name": "Mi perfil (lector)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{lectorUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{lectorPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{usuariosUrl}}/usuarios/perfil",
+							"host": [
+								"{{usuariosUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"perfil"
+							]
+						},
+						"description": ""
+					}
+				},
+				{
+					"name": "Actualizar mi perfil",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{lectorUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{lectorPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{usuariosUrl}}/usuarios/perfil",
+							"host": [
+								"{{usuariosUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"perfil"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Diego Muñoz Pérez\",\n  \"email\": \"lector1@correo.cl\",\n  \"passwordActual\": null,\n  \"nuevaPassword\": null\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Consultar otro usuario siendo lector (403)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{lectorUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{lectorPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{usuariosUrl}}/usuarios/consultar?username=admin",
+							"host": [
+								"{{usuariosUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"consultar"
+							],
+							"query": [
+								{
+									"key": "username",
+									"value": "admin"
+								}
+							]
+						},
+						"description": ""
+					}
+				}
+			]
+		},
+		{
+			"name": "3. ms-usuarios - Administración (ADMIN)",
+			"item": [
+				{
+					"name": "Listar usuarios",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{usuariosUrl}}/usuarios",
+							"host": [
+								"{{usuariosUrl}}"
+							],
+							"path": [
+								"usuarios"
+							]
+						},
+						"description": ""
+					}
+				},
+				{
+					"name": "Listar usuarios siendo lector (403)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{lectorUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{lectorPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{usuariosUrl}}/usuarios",
+							"host": [
+								"{{usuariosUrl}}"
+							],
+							"path": [
+								"usuarios"
+							]
+						},
+						"description": ""
+					}
+				},
+				{
+					"name": "Crear usuario (bibliotecario)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{usuariosUrl}}/usuarios/crear",
+							"host": [
+								"{{usuariosUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"crear"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"biblio2\",\n  \"password\": \"Biblio#2027\",\n  \"nombre\": \"Pedro Lagos\",\n  \"email\": \"pedro@biblioteca.cl\",\n  \"rol\": \"BIBLIOTECARIO\",\n  \"activo\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Actualizar usuario",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{usuariosUrl}}/usuarios/actualizar",
+							"host": [
+								"{{usuariosUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"actualizar"
+							]
+						},
+						"description": "Ajustar idusuario según lo que devuelva 'Listar usuarios'",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idusuario\": 5,\n  \"nombre\": \"Pedro Lagos Vera\",\n  \"email\": \"pedro@biblioteca.cl\",\n  \"rol\": \"LECTOR\",\n  \"activo\": 1,\n  \"password\": null\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Eliminar usuario",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{usuariosUrl}}/usuarios/eliminar?id=5",
+							"host": [
+								"{{usuariosUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"eliminar"
+							],
+							"query": [
+								{
+									"key": "id",
+									"value": "5"
+								}
+							]
+						},
+						"description": ""
+					}
+				}
+			]
+		},
+		{
+			"name": "4. ms-biblioteca - Catálogo",
+			"item": [
+				{
+					"name": "Catálogo completo",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{lectorUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{lectorPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{bibliotecaUrl}}/biblioteca",
+							"host": [
+								"{{bibliotecaUrl}}"
+							],
+							"path": [
+								"biblioteca"
+							]
+						},
+						"description": ""
+					}
+				},
+				{
+					"name": "Buscar por texto, género y orden (Strategy)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{lectorUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{lectorPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{bibliotecaUrl}}/biblioteca?texto=el&genero=Fantasía&orden=recientes",
+							"host": [
+								"{{bibliotecaUrl}}"
+							],
+							"path": [
+								"biblioteca"
+							],
+							"query": [
+								{
+									"key": "texto",
+									"value": "el"
+								},
+								{
+									"key": "genero",
+									"value": "Fantasía"
+								},
+								{
+									"key": "orden",
+									"value": "recientes"
+								}
+							]
+						},
+						"description": ""
+					}
+				},
+				{
+					"name": "Géneros (categorías)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{lectorUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{lectorPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{bibliotecaUrl}}/biblioteca/generos",
+							"host": [
+								"{{bibliotecaUrl}}"
+							],
+							"path": [
+								"biblioteca",
+								"generos"
+							]
+						},
+						"description": ""
+					}
+				},
+				{
+					"name": "Detalle de libro",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{lectorUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{lectorPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{bibliotecaUrl}}/biblioteca/libro?id=1",
+							"host": [
+								"{{bibliotecaUrl}}"
+							],
+							"path": [
+								"biblioteca",
+								"libro"
+							],
+							"query": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						},
+						"description": ""
+					}
+				},
+				{
+					"name": "Catálogo sin credenciales (401)",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{bibliotecaUrl}}/biblioteca",
+							"host": [
+								"{{bibliotecaUrl}}"
+							],
+							"path": [
+								"biblioteca"
+							]
+						},
+						"description": ""
+					}
+				}
+			]
+		},
+		{
+			"name": "5. ms-biblioteca - Préstamos",
+			"item": [
+				{
+					"name": "Solicitar préstamo (lector)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{lectorUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{lectorPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{bibliotecaUrl}}/prestamos/crear",
+							"host": [
+								"{{bibliotecaUrl}}"
+							],
+							"path": [
+								"prestamos",
+								"crear"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idlibro\": 4\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Solicitar mismo libro otra vez (400)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{lectorUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{lectorPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{bibliotecaUrl}}/prestamos/crear",
+							"host": [
+								"{{bibliotecaUrl}}"
+							],
+							"path": [
+								"prestamos",
+								"crear"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idlibro\": 4\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Mis préstamos",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{lectorUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{lectorPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{bibliotecaUrl}}/prestamos/mios",
+							"host": [
+								"{{bibliotecaUrl}}"
+							],
+							"path": [
+								"prestamos",
+								"mios"
+							]
+						},
+						"description": ""
+					}
+				},
+				{
+					"name": "Todos los préstamos (bibliotecario)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{biblioUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{biblioPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{bibliotecaUrl}}/prestamos",
+							"host": [
+								"{{bibliotecaUrl}}"
+							],
+							"path": [
+								"prestamos"
+							]
+						},
+						"description": ""
+					}
+				},
+				{
+					"name": "Todos los préstamos siendo lector (403)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{lectorUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{lectorPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{bibliotecaUrl}}/prestamos",
+							"host": [
+								"{{bibliotecaUrl}}"
+							],
+							"path": [
+								"prestamos"
+							]
+						},
+						"description": ""
+					}
+				},
+				{
+					"name": "Registrar devolución",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{biblioUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{biblioPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{bibliotecaUrl}}/prestamos/devolver?id=1",
+							"host": [
+								"{{bibliotecaUrl}}"
+							],
+							"path": [
+								"prestamos",
+								"devolver"
+							],
+							"query": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						},
+						"description": ""
+					}
+				},
+				{
+					"name": "Eliminar préstamo (admin)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{bibliotecaUrl}}/prestamos/eliminar?id=2",
+							"host": [
+								"{{bibliotecaUrl}}"
+							],
+							"path": [
+								"prestamos",
+								"eliminar"
+							],
+							"query": [
+								{
+									"key": "id",
+									"value": "2"
+								}
+							]
+						},
+						"description": ""
+					}
+				}
+			]
+		},
+		{
+			"name": "6. ms-gestion - Gestión de libros (ADMIN / BIBLIOTECARIO)",
+			"item": [
+				{
+					"name": "Crear libro (bibliotecario)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{biblioUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{biblioPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{gestionUrl}}/gestion/libro/crear",
+							"host": [
+								"{{gestionUrl}}"
+							],
+							"path": [
+								"gestion",
+								"libro",
+								"crear"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"titulo\": \"Rayuela\",\n  \"autor\": \"Julio Cortázar\",\n  \"publicacion\": 1963,\n  \"genero\": \"Novela\",\n  \"ejemplares\": 2\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Crear libro siendo lector (403)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{lectorUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{lectorPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{gestionUrl}}/gestion/libro/crear",
+							"host": [
+								"{{gestionUrl}}"
+							],
+							"path": [
+								"gestion",
+								"libro",
+								"crear"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"titulo\": \"Rayuela\",\n  \"autor\": \"Julio Cortázar\",\n  \"publicacion\": 1963,\n  \"genero\": \"Novela\",\n  \"ejemplares\": 2\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Actualizar libro",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{biblioUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{biblioPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{gestionUrl}}/gestion/libro/actualizar",
+							"host": [
+								"{{gestionUrl}}"
+							],
+							"path": [
+								"gestion",
+								"libro",
+								"actualizar"
+							]
+						},
+						"description": "Ajustar idlibro según el libro creado",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idlibro\": 13,\n  \"titulo\": \"Rayuela\",\n  \"autor\": \"Julio Cortázar\",\n  \"publicacion\": 1963,\n  \"genero\": \"Novela\",\n  \"ejemplares\": 3\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Eliminar libro",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPass}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{gestionUrl}}/gestion/libro/eliminar?id=13",
+							"host": [
+								"{{gestionUrl}}"
+							],
+							"path": [
+								"gestion",
+								"libro",
+								"eliminar"
+							],
+							"query": [
+								{
+									"key": "id",
+									"value": "13"
+								}
+							]
+						},
+						"description": ""
+					}
+				}
+			]
+		}
+	]
+}

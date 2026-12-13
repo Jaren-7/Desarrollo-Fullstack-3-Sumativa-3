@@ -1,0 +1,110 @@
+<div class="container mt-4">
+  <h2 class="titulo-seccion mb-4">Usuarios</h2>
+
+  <div class="row g-3 mb-4 text-center">
+    @for (item of conteoPorRol(); track item.rol) {
+      <div class="col-12 col-sm-4">
+        <div class="card h-100">
+          <div class="card-body py-3">
+            <small class="text-muted">{{ item.rol }}</small>
+            <p class="fs-3 fw-bold mb-0">{{ item.total }}</p>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-6">
+          <label for="busqueda" class="form-label">Buscar</label>
+          <input
+            type="search"
+            id="busqueda"
+            class="form-control"
+            placeholder="Usuario, nombre o correo"
+            [value]="busqueda()"
+            (input)="busqueda.set($any($event.target).value)"
+          />
+        </div>
+        <div class="col-6 col-md-3">
+          <label for="rol" class="form-label">Rol</label>
+          <select id="rol" class="form-select" (change)="rolFiltro.set($any($event.target).value)">
+            <option value="" [selected]="rolFiltro() === ''">Todos</option>
+            @for (rol of roles; track rol) {
+              <option [value]="rol" [selected]="rolFiltro() === rol">{{ rol }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-6 col-md-3 d-grid">
+          <a class="btn btn-success" routerLink="/usuarios/nuevo">+ Nuevo usuario</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="text-center my-5">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+  } @else {
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Usuario</th>
+              <th class="d-none d-md-table-cell">Nombre</th>
+              <th class="d-none d-lg-table-cell">Correo</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th class="d-none d-lg-table-cell">Creado</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (usuario of usuariosFiltrados(); track usuario.idusuario) {
+              <tr>
+                <td>
+                  <strong>{{ usuario.username }}</strong>
+                  @if (esUsuarioActual(usuario)) {
+                    <span class="badge text-bg-info ms-1">Usted</span>
+                  }
+                </td>
+                <td class="d-none d-md-table-cell">{{ usuario.nombre }}</td>
+                <td class="d-none d-lg-table-cell">{{ usuario.email }}</td>
+                <td><span class="badge text-bg-primary">{{ usuario.rol }}</span></td>
+                <td>
+                  @if (usuario.activo === 1) {
+                    <span class="badge text-bg-success">Activo</span>
+                  } @else {
+                    <span class="badge text-bg-secondary">Inactivo</span>
+                  }
+                </td>
+                <td class="d-none d-lg-table-cell text-nowrap">{{ usuario.fecha_creacion | date: 'dd-MM-yyyy' }}</td>
+                <td class="text-end text-nowrap">
+                  <button class="btn btn-warning btn-sm me-1" (click)="editar(usuario)">Editar</button>
+                  @if (!esUsuarioActual(usuario)) {
+                    <button class="btn btn-outline-secondary btn-sm me-1" (click)="alternarActivo(usuario)">
+                      {{ usuario.activo === 1 ? 'Desactivar' : 'Activar' }}
+                    </button>
+                    <button class="btn btn-danger btn-sm" (click)="eliminar(usuario)">Eliminar</button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="text-center text-muted py-4">No hay usuarios para mostrar</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

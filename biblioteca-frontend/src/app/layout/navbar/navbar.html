@@ -1,0 +1,69 @@
+<nav class="navbar navbar-expand-xl bg-primary sticky-top" data-bs-theme="dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" routerLink="/catalogo" (click)="cerrarMenu()">
+      <img src="img/logo.png" alt="Logo Biblioteca" class="logo-navbar" />
+      BIBLIOTECA
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      aria-controls="menuPrincipal"
+      [attr.aria-expanded]="menuAbierto"
+      aria-label="Abrir menú"
+      (click)="alternarMenu()"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="menuPrincipal" [class.show]="menuAbierto">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/catalogo" routerLinkActive="active" (click)="cerrarMenu()">
+            Catálogo
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/mis-prestamos" routerLinkActive="active" (click)="cerrarMenu()">
+            Mis préstamos
+          </a>
+        </li>
+
+        @if (auth.esPersonal()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/prestamos" routerLinkActive="active" (click)="cerrarMenu()">
+              Gestión de préstamos
+            </a>
+          </li>
+        }
+
+        @if (auth.esAdmin()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/usuarios" routerLinkActive="active" (click)="cerrarMenu()">
+              Usuarios
+            </a>
+          </li>
+        }
+
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/perfil" routerLinkActive="active" (click)="cerrarMenu()">
+            Mi perfil
+          </a>
+        </li>
+      </ul>
+
+      <div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2 py-2 py-xl-0">
+        <span class="navbar-text text-white">
+          {{ auth.usuario()?.nombre }}
+          <span class="badge rounded-pill text-bg-light ms-1">{{ auth.rol() }}</span>
+        </span>
+        <button class="btn btn-danger btn-sm" (click)="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="pb-5">
+  <router-outlet></router-outlet>
+</main>

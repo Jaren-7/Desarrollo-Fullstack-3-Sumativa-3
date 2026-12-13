@@ -1,0 +1,117 @@
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, #7b2cbf33 0%, transparent 45%),
+    radial-gradient(circle at bottom right, #0d6efd33 0%, transparent 45%),
+    #f8f9fa;
+  background-attachment: fixed;
+}
+
+.navbar-brand {
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.logo-navbar {
+  width: 38px;
+  height: 38px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  padding: 3px;
+}
+
+.logo-login {
+  width: 110px;
+  height: 110px;
+}
+
+.logo-pequeno {
+  width: 72px;
+  height: 72px;
+}
+
+.portada {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+.card-libro .portada {
+  max-height: 320px;
+  object-fit: contain;
+  background-color: #e9ecef;
+  padding: 0.75rem 0;
+}
+
+.portada-mini {
+  width: 84px;
+  height: 126px;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.2);
+}
+
+.portada-tabla {
+  width: 34px;
+  height: 51px;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.portada-vista-previa {
+  width: 140px;
+  height: 210px;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.25);
+}
+
+.titulo-seccion {
+  font-size: 2.2rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.card {
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+}
+
+.card-libro {
+  height: 100%;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.card-libro:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.15);
+}
+
+.card-libro .card-title {
+  font-weight: 700;
+}
+
+.table {
+  background-color: white;
+  margin-bottom: 0;
+}
+
+.form-check-input {
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .titulo-seccion {
+    font-size: 1.9rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .titulo-seccion {
+    font-size: 1.6rem;
+  }
+}

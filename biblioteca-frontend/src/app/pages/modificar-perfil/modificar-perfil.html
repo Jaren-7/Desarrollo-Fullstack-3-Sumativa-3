@@ -1,0 +1,162 @@
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8 col-xl-7 my-4">
+      <h2 class="titulo-seccion mt-2">Mi perfil</h2>
+
+      @if (cargando()) {
+        <div class="text-center my-5">
+          <div class="spinner-border text-primary" role="status"></div>
+        </div>
+      } @else {
+        @if (perfil(); as usuario) {
+          <div class="card my-4">
+            <div class="card-body">
+              <div class="row text-center text-md-start g-2">
+                <div class="col-12 col-md-4">
+                  <small class="text-muted d-block">Usuario</small>
+                  <strong>{{ usuario.username }}</strong>
+                </div>
+                <div class="col-6 col-md-4">
+                  <small class="text-muted d-block">Rol</small>
+                  <span class="badge text-bg-primary">{{ usuario.rol }}</span>
+                </div>
+                <div class="col-6 col-md-4">
+                  <small class="text-muted d-block">Miembro desde</small>
+                  <strong>{{ usuario.fecha_creacion | date: 'dd-MM-yyyy' }}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <div class="card my-4">
+          <div class="card-body p-4">
+            <h5 class="card-title mb-3">Modificar datos</h5>
+
+            @if (errorServidor()) {
+              <div class="alert alert-danger py-2">{{ errorServidor() }}</div>
+            }
+            @if (mensajeExito()) {
+              <div class="alert alert-success py-2">{{ mensajeExito() }}</div>
+            }
+
+            <form [formGroup]="perfilForm" (ngSubmit)="guardar()" novalidate>
+              <div class="row">
+                <div class="col-12 col-md-6">
+                  <div class="form-floating mb-3">
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="nombre"
+                      placeholder="Nombre"
+                      formControlName="nombre"
+                      required maxlength="100"
+                      [class.is-invalid]="campoInvalido('nombre')"
+                    />
+                    <label for="nombre">Nombre completo</label>
+                    @if (campoInvalido('nombre')) {
+                      <div class="invalid-feedback">Debe ingresar su nombre (máximo 100 caracteres) *</div>
+                    }
+                  </div>
+                </div>
+                <div class="col-12 col-md-6">
+                  <div class="form-floating mb-3">
+                    <input
+                      type="email"
+                      class="form-control"
+                      id="email"
+                      placeholder="correo@ejemplo.cl"
+                      formControlName="email"
+                      required maxlength="100"
+                      [class.is-invalid]="campoInvalido('email')"
+                    />
+                    <label for="email">Correo electrónico</label>
+                    @if (campoInvalido('email')) {
+                      <div class="invalid-feedback">Debe ingresar un correo válido *</div>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-check form-switch mb-3">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  id="cambiarPassword"
+                  [checked]="cambiarPassword()"
+                  (change)="alternarCambioPassword($any($event.target).checked)"
+                />
+                <label class="form-check-label" for="cambiarPassword">Cambiar contraseña</label>
+              </div>
+
+              @if (cambiarPassword()) {
+                <div class="form-floating mb-3">
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="passwordActual"
+                    placeholder="Contraseña actual"
+                    formControlName="passwordActual"
+                    required maxlength="20"
+                    autocomplete="current-password"
+                    [class.is-invalid]="campoInvalido('passwordActual')"
+                  />
+                  <label for="passwordActual">Contraseña actual</label>
+                  @if (campoInvalido('passwordActual')) {
+                    <div class="invalid-feedback">Debe ingresar su contraseña actual *</div>
+                  }
+                </div>
+
+                <div class="row">
+                  <div class="col-12 col-md-6">
+                    <div class="form-floating mb-3">
+                      <input
+                        type="password"
+                        class="form-control"
+                        id="nuevaPassword"
+                        placeholder="Nueva contraseña"
+                        formControlName="nuevaPassword"
+                        required minlength="8" maxlength="20"
+                        autocomplete="new-password"
+                        [class.is-invalid]="campoInvalido('nuevaPassword')"
+                      />
+                      <label for="nuevaPassword">Nueva contraseña</label>
+                      @if (campoInvalido('nuevaPassword')) {
+                        <div class="invalid-feedback">{{ mensajePassword }} *</div>
+                      }
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <div class="form-floating mb-3">
+                      <input
+                        type="password"
+                        class="form-control"
+                        id="confirmPassword"
+                        placeholder="Confirmar"
+                        formControlName="confirmPassword"
+                        required maxlength="20"
+                        autocomplete="new-password"
+                        [class.is-invalid]="campoInvalido('confirmPassword') || passwordsDistintas()"
+                      />
+                      <label for="confirmPassword">Confirmar nueva contraseña</label>
+                      @if (passwordsDistintas()) {
+                        <div class="invalid-feedback">Las contraseñas no coinciden *</div>
+                      }
+                    </div>
+                  </div>
+                </div>
+              }
+
+              <div class="d-grid d-md-flex justify-content-md-center mt-4">
+                <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+                  {{ enviando() ? 'Guardando...' : 'Guardar cambios' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

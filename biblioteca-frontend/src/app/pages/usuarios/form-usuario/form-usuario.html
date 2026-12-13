@@ -1,0 +1,130 @@
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8 col-xl-7 my-4">
+      <h2 class="titulo-seccion mt-2">{{ modoEdicion() ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
+
+      <div class="card my-4">
+        <div class="card-body p-4">
+          @if (cargando()) {
+            <div class="text-center my-4">
+              <div class="spinner-border text-primary" role="status"></div>
+            </div>
+          } @else {
+            @if (errorServidor()) {
+              <div class="alert alert-danger py-2">{{ errorServidor() }}</div>
+            }
+            @if (esUsuarioActual()) {
+              <div class="alert alert-info py-2">No puede cambiar su propio rol ni desactivar su cuenta.</div>
+            }
+
+            <form [formGroup]="usuarioForm" (ngSubmit)="guardar()" novalidate>
+              <div class="row">
+                <div class="col-12 col-md-6">
+                  <div class="form-floating mb-3">
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="username"
+                      placeholder="Usuario"
+                      formControlName="username"
+                      required minlength="4" maxlength="20"
+                      [class.is-invalid]="campoInvalido('username')"
+                    />
+                    <label for="username">Nombre de usuario</label>
+                    @if (campoInvalido('username')) {
+                      <div class="invalid-feedback">El usuario debe tener entre 4 y 20 caracteres *</div>
+                    }
+                  </div>
+                </div>
+                <div class="col-12 col-md-6">
+                  <div class="form-floating mb-3">
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="nombre"
+                      placeholder="Nombre"
+                      formControlName="nombre"
+                      required maxlength="100"
+                      [class.is-invalid]="campoInvalido('nombre')"
+                    />
+                    <label for="nombre">Nombre completo</label>
+                    @if (campoInvalido('nombre')) {
+                      <div class="invalid-feedback">Debe ingresar el nombre (máximo 100 caracteres) *</div>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-floating mb-3">
+                <input
+                  type="email"
+                  class="form-control"
+                  id="email"
+                  placeholder="correo@ejemplo.cl"
+                  formControlName="email"
+                  required maxlength="100"
+                  [class.is-invalid]="campoInvalido('email')"
+                />
+                <label for="email">Correo electrónico</label>
+                @if (campoInvalido('email')) {
+                  <div class="invalid-feedback">Debe ingresar un correo válido *</div>
+                }
+              </div>
+
+              <div class="row align-items-center">
+                <div class="col-12 col-md-6">
+                  <div class="form-floating mb-3">
+                    <select class="form-select" id="rol" formControlName="rol" required>
+                      @for (rol of roles; track rol) {
+                        <option [value]="rol">{{ rol }}</option>
+                      }
+                    </select>
+                    <label for="rol">Rol</label>
+                  </div>
+                </div>
+                <div class="col-12 col-md-6">
+                  <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" role="switch" id="activo" formControlName="activo" />
+                    <label class="form-check-label" for="activo">Cuenta activa</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-floating mb-2">
+                <input
+                  type="password"
+                  class="form-control"
+                  id="password"
+                  placeholder="Contraseña"
+                  formControlName="password"
+                  [required]="!modoEdicion()" minlength="8" maxlength="20"
+                  autocomplete="new-password"
+                  [class.is-invalid]="campoInvalido('password')"
+                />
+                <label for="password">
+                  {{ modoEdicion() ? 'Nueva contraseña (opcional)' : 'Contraseña' }}
+                </label>
+                @if (campoInvalido('password')) {
+                  <div class="invalid-feedback">
+                    @if (usuarioForm.controls.password.hasError('required')) {
+                      Debe ingresar una contraseña *
+                    } @else {
+                      {{ mensajePassword }} *
+                    }
+                  </div>
+                }
+              </div>
+
+              <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+                  {{ enviando() ? 'Guardando...' : modoEdicion() ? 'Guardar cambios' : 'Crear usuario' }}
+                </button>
+                <a routerLink="/usuarios" class="btn btn-outline-secondary">Volver</a>
+              </div>
+            </form>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

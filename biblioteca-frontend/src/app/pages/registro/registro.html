@@ -1,0 +1,153 @@
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8 col-xl-6 my-4">
+      <img src="img/logo.png" alt="Logo Biblioteca" class="logo-pequeno d-block mx-auto mt-4" />
+      <h2 class="titulo-seccion mt-2">Crear cuenta</h2>
+      <p class="text-center text-muted">Las cuentas nuevas se registran con el rol Lector</p>
+
+      <div class="card my-4">
+        <div class="card-body p-4">
+          <h5 class="card-title mb-3">Datos del lector</h5>
+
+          @if (errorServidor()) {
+            <div class="alert alert-danger py-2">{{ errorServidor() }}</div>
+          }
+
+          <form [formGroup]="registroForm" (ngSubmit)="registrar()" novalidate>
+            <div class="row">
+              <div class="col-12 col-md-6">
+                <div class="form-floating mb-3">
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="nombre"
+                    placeholder="Nombre completo"
+                    formControlName="nombre"
+                    required maxlength="100"
+                    [class.is-invalid]="campoInvalido('nombre')"
+                  />
+                  <label for="nombre">Nombre completo</label>
+                  @if (campoInvalido('nombre')) {
+                    <div class="invalid-feedback">
+                      @if (registroForm.controls.nombre.hasError('required')) {
+                        Debe ingresar su nombre *
+                      } @else {
+                        El nombre no puede superar 100 caracteres *
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <div class="form-floating mb-3">
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="username"
+                    placeholder="Usuario"
+                    formControlName="username"
+                    required minlength="4" maxlength="20"
+                    autocomplete="username"
+                    [class.is-invalid]="campoInvalido('username')"
+                  />
+                  <label for="username">Nombre de usuario</label>
+                  @if (campoInvalido('username')) {
+                    <div class="invalid-feedback">
+                      @if (registroForm.controls.username.hasError('required')) {
+                        Debe ingresar un nombre de usuario *
+                      } @else {
+                        El usuario debe tener entre 4 y 20 caracteres *
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="form-floating mb-3">
+              <input
+                type="email"
+                class="form-control"
+                id="email"
+                placeholder="correo@ejemplo.cl"
+                formControlName="email"
+                required maxlength="100"
+                autocomplete="email"
+                [class.is-invalid]="campoInvalido('email')"
+              />
+              <label for="email">Correo electrónico</label>
+              @if (campoInvalido('email')) {
+                <div class="invalid-feedback">
+                  @if (registroForm.controls.email.hasError('required')) {
+                    Debe ingresar un correo *
+                  } @else {
+                    Debe ingresar un correo válido *
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="row">
+              <div class="col-12 col-md-6">
+                <div class="form-floating mb-3">
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="password"
+                    placeholder="Contraseña"
+                    formControlName="password"
+                    required minlength="8" maxlength="20"
+                    autocomplete="new-password"
+                    [class.is-invalid]="campoInvalido('password')"
+                  />
+                  <label for="password">Contraseña</label>
+                  @if (campoInvalido('password')) {
+                    <div class="invalid-feedback">
+                      @if (registroForm.controls.password.hasError('required')) {
+                        Debe ingresar una contraseña *
+                      } @else {
+                        {{ mensajePassword }} *
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <div class="form-floating mb-3">
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="confirmPassword"
+                    placeholder="Confirmar contraseña"
+                    formControlName="confirmPassword"
+                    required maxlength="20"
+                    autocomplete="new-password"
+                    [class.is-invalid]="campoInvalido('confirmPassword') || passwordsDistintas()"
+                  />
+                  <label for="confirmPassword">Confirmar contraseña</label>
+                  @if (passwordsDistintas()) {
+                    <div class="invalid-feedback">Las contraseñas no coinciden *</div>
+                  } @else if (campoInvalido('confirmPassword')) {
+                    <div class="invalid-feedback">Debe confirmar la contraseña *</div>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+              <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+                {{ enviando() ? 'Registrando...' : 'Registrarse' }}
+              </button>
+              <a routerLink="/login" class="btn btn-success">Ya tengo cuenta</a>
+              <button type="button" class="btn btn-outline-secondary" (click)="limpiarFormulario()">
+                Limpiar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

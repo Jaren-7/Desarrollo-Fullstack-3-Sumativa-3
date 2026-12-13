@@ -1,0 +1,126 @@
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8 col-xl-6 my-4">
+      <h2 class="titulo-seccion mt-2">{{ modoEdicion() ? 'Editar libro' : 'Agregar libro' }}</h2>
+
+      <div class="card my-4">
+        <div class="card-body p-4">
+          @if (cargando()) {
+            <div class="text-center my-4">
+              <div class="spinner-border text-primary" role="status"></div>
+            </div>
+          } @else {
+            @if (errorServidor()) {
+              <div class="alert alert-danger py-2">{{ errorServidor() }}</div>
+            }
+
+            <div class="text-center mb-4">
+              <app-portada-libro
+                [titulo]="libroForm.controls.titulo.value || 'Sin titulo'"
+                clase="portada-vista-previa"
+              />
+              <small class="d-block text-muted mt-2">Vista previa de la portada</small>
+            </div>
+
+            <form [formGroup]="libroForm" (ngSubmit)="guardar()" novalidate>
+              <div class="form-floating mb-3">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="titulo"
+                  placeholder="Título"
+                  formControlName="titulo"
+                  required maxlength="150"
+                  [class.is-invalid]="campoInvalido('titulo')"
+                />
+                <label for="titulo">Título</label>
+                @if (campoInvalido('titulo')) {
+                  <div class="invalid-feedback">El título es obligatorio (máximo 150 caracteres) *</div>
+                }
+              </div>
+
+              <div class="form-floating mb-3">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="autor"
+                  placeholder="Autor"
+                  formControlName="autor"
+                  required maxlength="100"
+                  [class.is-invalid]="campoInvalido('autor')"
+                />
+                <label for="autor">Autor</label>
+                @if (campoInvalido('autor')) {
+                  <div class="invalid-feedback">Debe ingresar el autor (máximo 100 caracteres) *</div>
+                }
+              </div>
+
+              <div class="form-floating mb-3">
+                <select
+                  class="form-select"
+                  id="genero"
+                  formControlName="genero"
+                  required
+                  [class.is-invalid]="campoInvalido('genero')"
+                >
+                  <option value="" disabled>Seleccione un género</option>
+                  @for (genero of generos(); track genero) {
+                    <option [value]="genero">{{ genero }}</option>
+                  }
+                </select>
+                <label for="genero">Género</label>
+                @if (campoInvalido('genero')) {
+                  <div class="invalid-feedback">Debe seleccionar un género *</div>
+                }
+              </div>
+
+              <div class="row">
+                <div class="col-12 col-sm-6">
+                  <div class="form-floating mb-3">
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="publicacion"
+                      placeholder="Año"
+                      formControlName="publicacion"
+                      required min="1000" [max]="anioActual" step="1"
+                      [class.is-invalid]="campoInvalido('publicacion')"
+                    />
+                    <label for="publicacion">Año de publicación</label>
+                    @if (campoInvalido('publicacion')) {
+                      <div class="invalid-feedback">Ingrese un año entre 1000 y {{ anioActual }} *</div>
+                    }
+                  </div>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <div class="form-floating mb-3">
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="ejemplares"
+                      placeholder="Ejemplares"
+                      formControlName="ejemplares"
+                      required min="1" step="1"
+                      [class.is-invalid]="campoInvalido('ejemplares')"
+                    />
+                    <label for="ejemplares">Ejemplares</label>
+                    @if (campoInvalido('ejemplares')) {
+                      <div class="invalid-feedback">Debe haber al menos 1 ejemplar *</div>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-2">
+                <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+                  {{ enviando() ? 'Guardando...' : modoEdicion() ? 'Guardar cambios' : 'Agregar libro' }}
+                </button>
+                <a routerLink="/catalogo" class="btn btn-outline-secondary">Volver</a>
+              </div>
+            </form>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
